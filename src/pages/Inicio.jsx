@@ -68,7 +68,10 @@ function Tarjeta({ receta, indice }) {
       <h3 className="mt-4 font-display text-2xl leading-tight font-semibold transition group-hover:text-accent">
         {receta.nombre}
       </h3>
-      <p className="mt-1 text-sm text-muted">{resumen(receta)}</p>
+      <p className="mt-1 text-sm text-muted">
+        {receta.autor_nombre && <>De {receta.autor_nombre} · </>}
+        {resumen(receta)}
+      </p>
     </a>
   )
 }

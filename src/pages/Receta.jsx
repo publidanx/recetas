@@ -40,7 +40,7 @@ export function RecetaNoEncontrada({ cargando }) {
   )
 }
 
-export default function Receta({ receta, onEliminar }) {
+export default function Receta({ receta, esAutor, onEliminar }) {
   const toast = useToast()
   const ingredientes = useMemo(() => parseIngredientes(receta.ingredientes), [receta.ingredientes])
   const pasos = useMemo(() => parsePasos(receta.pasos), [receta.pasos])
@@ -86,6 +86,11 @@ export default function Receta({ receta, onEliminar }) {
         </div>
         <div className="lg:pb-4">
           <h1 className="font-display text-4xl leading-[1.02] font-semibold tracking-tight sm:text-6xl">{receta.nombre}</h1>
+          {receta.autor_nombre && (
+            <p className="mt-4 text-muted">
+              Receta de <span className="font-semibold text-ink">{receta.autor_nombre}</span>
+            </p>
+          )}
           <dl className="mt-7 flex gap-10">
             <div>
               <dt className="eyebrow">Ingredientes</dt>
@@ -100,12 +105,16 @@ export default function Receta({ receta, onEliminar }) {
             <button className="btn btn-primary px-6 py-3 text-base" onClick={() => setCocinando(true)} disabled={!pasos.length}>
               <Icon name="chef" size={18} /> Empezar a cocinar
             </button>
-            <a href={`#/receta/${receta.id}/editar`} className="btn btn-ghost py-3">
-              <Icon name="pencil" size={16} /> Editar
-            </a>
-            <button className="btn btn-ghost py-3 text-danger" onClick={() => setConfirmando(true)}>
-              <Icon name="trash" size={16} /> Eliminar
-            </button>
+            {esAutor && (
+              <>
+                <a href={`#/receta/${receta.id}/editar`} className="btn btn-ghost py-3">
+                  <Icon name="pencil" size={16} /> Editar
+                </a>
+                <button className="btn btn-ghost py-3 text-danger" onClick={() => setConfirmando(true)}>
+                  <Icon name="trash" size={16} /> Eliminar
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -158,7 +167,7 @@ export default function Receta({ receta, onEliminar }) {
               ))}
             </ol>
           ) : (
-            <p className="mt-4 text-muted">Todavía no hay pasos. Puedes añadirlos desde Editar.</p>
+            <p className="mt-4 text-muted">Todavía no hay pasos.{esAutor && ' Puedes añadirlos desde Editar.'}</p>
           )}
         </section>
       </div>

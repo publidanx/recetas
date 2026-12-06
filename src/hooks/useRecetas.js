@@ -61,16 +61,9 @@ export function useRecetas() {
 
   const actualizar = useCallback(
     async (id, datos) => {
-      const cambios = await api.actualizar(id, datos)
-      let resultado
-      aplicar((l) =>
-        l.map((r) => {
-          if (r.id !== id) return r
-          resultado = { ...r, ...cambios }
-          return resultado
-        }),
-      )
-      return resultado ?? { id, ...cambios }
+      const actualizada = await api.actualizar(id, datos)
+      aplicar((l) => l.map((r) => (r.id === id ? { ...r, ...actualizada } : r)))
+      return actualizada
     },
     [aplicar],
   )

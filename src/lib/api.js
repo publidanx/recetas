@@ -14,6 +14,9 @@ function amigable(error) {
   if (/abort|fetch|network|timeout|load failed/i.test(msg)) {
     return new Error('No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', { cause: error })
   }
+  if (/row-level security|permission denied|not authorized|unauthorized/i.test(msg)) {
+    return new Error('No tienes permiso para hacer eso. ¿Has iniciado sesión con la cuenta correcta?', { cause: error })
+  }
   return new Error(msg || 'Algo salió mal. Inténtalo de nuevo.', { cause: error })
 }
 
@@ -107,11 +110,15 @@ export function listar() {
   )
 }
 
-export async function crear({ nombre, ingredientes, pasos, foto }) {
+export async function crear({ nombre, ingredientes, pasos, foto, user_id, autor_nombre }) {
   const imagen_url = await subirFoto(foto)
   // Sin reintento: un insert repetido podría duplicar la receta.
   const data = await ejecutar((signal) =>
-    supabase.from(TABLA).insert([{ nombre, ingredientes, pasos, imagen_url }]).select().abortSignal(signal),
+    supabase
+      .from(TABLA)
+      .insert([{ nombre, ingredientes, pasos, imagen_url, user_id, autor_nombre }])
+      .select()
+      .abortSignal(signal),
   )
   return data[0]
 }
@@ -122,9 +129,14 @@ export async function actualizar(id, { nombre, ingredientes, pasos, foto }) {
   const data = await reintentar(() =>
     ejecutar((signal) => supabase.from(TABLA).update(cambios).eq('id', id).select().abortSignal(signal)),
   )
-  return data?.[0] ?? { id, ...cambios }
+  // Si las reglas de acceso lo impiden, Supabase no da error: simplemente no cambia ninguna fila.
+  if (!data?.length) throw amigable({ message: 'not authorized' })
+  return data[0]
 }
 
-export function eliminar(id) {
-  return reintentar(() => ejecutar((signal) => supabase.from(TABLA).delete().eq('id', id).abortSignal(signal)))
+export async function eliminar(id) {
+  const data = await reintentar(() =>
+    ejecutar((signal) => supabase.from(TABLA).delete().eq('id', id).select('id').abortSignal(signal)),
+  )
+  if (!data?.length) throw amigable({ message: 'not authorized' })
 }
