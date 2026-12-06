@@ -44,13 +44,18 @@ create policy "Autor borra su receta"
 -- Fotos (bucket imagen_recetas) ------------------------------------------
 -- El bucket sigue siendo público para VER fotos; solo cambia quién puede subir.
 
+-- Las reglas antiguas ("Give anon users access to JPG images in folder 1s8q485_…")
+-- dejaban a cualquiera subir, cambiar y BORRAR fotos sin iniciar sesión.
 do $$
 declare p record;
 begin
   for p in
     select policyname from pg_policies
     where schemaname = 'storage' and tablename = 'objects'
-      and (coalesce(qual, '') || coalesce(with_check, '')) like '%imagen_recetas%'
+      and (
+        policyname like 'Give anon users access to JPG images in folder 1s8q485%'
+        or (coalesce(qual, '') || coalesce(with_check, '')) like '%imagen_recetas%'
+      )
   loop
     execute format('drop policy %I on storage.objects', p.policyname);
   end loop;
