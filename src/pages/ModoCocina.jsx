@@ -34,10 +34,10 @@ export default function ModoCocina({ nombre, pasos, ingredientes, onCerrar }) {
   }, [])
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Modo cocina: ${nombre}`} className="fixed inset-0 z-50 flex flex-col bg-paper">
+    <div role="dialog" aria-modal="true" aria-label={`Mode cuisine\u00a0: ${nombre}`} className="fixed inset-0 z-50 flex flex-col bg-paper">
       <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-8">
         <div className="min-w-0">
-          <p className="eyebrow">Modo cocina</p>
+          <p className="eyebrow">Mode cuisine</p>
           <p className="truncate font-display text-lg font-semibold">{nombre}</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -47,10 +47,10 @@ export default function ModoCocina({ nombre, pasos, ingredientes, onCerrar }) {
               onClick={() => setVerIngredientes((v) => !v)}
               aria-expanded={verIngredientes}
             >
-              <Icon name="list" size={18} /> <span className="hidden sm:inline">Ingredientes</span>
+              <Icon name="list" size={18} /> <span className="hidden sm:inline">Ingrédients</span>
             </button>
           )}
-          <button className="btn btn-ghost px-3" onClick={onCerrar} aria-label="Salir del modo cocina">
+          <button className="btn btn-ghost px-3" onClick={onCerrar} aria-label="Quitter le mode cuisine">
             <Icon name="x" size={18} />
           </button>
         </div>
@@ -74,8 +74,8 @@ export default function ModoCocina({ nombre, pasos, ingredientes, onCerrar }) {
         {verIngredientes && (
           <aside className="animate-rise absolute inset-y-0 right-0 w-full max-w-sm overflow-y-auto border-l border-line bg-card p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl font-semibold">Ingredientes</h2>
-              <button className="btn btn-ghost px-3" onClick={() => setVerIngredientes(false)} aria-label="Cerrar ingredientes">
+              <h2 className="font-display text-2xl font-semibold">Ingrédients</h2>
+              <button className="btn btn-ghost px-3" onClick={() => setVerIngredientes(false)} aria-label="Fermer les ingrédients">
                 <Icon name="x" size={16} />
               </button>
             </div>
@@ -96,7 +96,7 @@ export default function ModoCocina({ nombre, pasos, ingredientes, onCerrar }) {
           onClick={() => setPaso((p) => p - 1)}
           disabled={paso === 0}
         >
-          <Icon name="chevronLeft" /> Anterior
+          <Icon name="chevronLeft" /> Précédent
         </button>
         <button
           className="btn btn-primary flex-[2] py-4 text-base sm:ml-auto sm:flex-none sm:px-10"
@@ -104,11 +104,11 @@ export default function ModoCocina({ nombre, pasos, ingredientes, onCerrar }) {
         >
           {ultimo ? (
             <>
-              ¡Listo! <Icon name="check" />
+              C’est prêt&nbsp;! <Icon name="check" />
             </>
           ) : (
             <>
-              Siguiente <Icon name="chevronRight" />
+              Suivant <Icon name="chevronRight" />
             </>
           )}
         </button>

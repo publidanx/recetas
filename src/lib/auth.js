@@ -4,13 +4,15 @@ const volverA = () => window.location.origin + window.location.pathname
 
 function amigable(error) {
   const msg = String(error?.message || '')
-  if (/invalid login credentials/i.test(msg)) return new Error('Email o contraseña incorrectos.')
-  if (/email not confirmed/i.test(msg)) return new Error('Confirma tu email antes de entrar: revisa tu bandeja de entrada.')
-  if (/already registered|already exists/i.test(msg)) return new Error('Ya existe una cuenta con ese email. Prueba a entrar.')
-  if (/password should be at least/i.test(msg)) return new Error('La contraseña debe tener al menos 6 caracteres.')
-  if (/rate limit|too many/i.test(msg)) return new Error('Demasiados intentos. Espera un momento y vuelve a probar.')
-  if (/fetch|network/i.test(msg)) return new Error('No se pudo conectar con el servidor. Inténtalo de nuevo.')
-  return new Error(msg || 'Algo salió mal. Inténtalo de nuevo.')
+  if (/invalid login credentials/i.test(msg)) return new Error('E-mail ou mot de passe incorrect.')
+  if (/email not confirmed/i.test(msg)) return new Error('Confirmez votre e-mail avant de vous connecter\u00a0: consultez votre boîte de réception.')
+  if (/already registered|already exists/i.test(msg)) return new Error('Un compte existe déjà avec cet e-mail. Essayez de vous connecter.')
+  if (/password should be at least/i.test(msg)) return new Error('Le mot de passe doit contenir au moins 6 caractères.')
+  if (/rate limit|too many/i.test(msg)) return new Error('Trop de tentatives. Patientez un instant avant de réessayer.')
+  if (/fetch|network/i.test(msg)) return new Error('Connexion au serveur impossible. Réessayez.')
+  if (/should be different/i.test(msg)) return new Error('Le nouveau mot de passe doit être différent de l’ancien.')
+  if (/invalid.*email|email.*invalid|validate email/i.test(msg)) return new Error('Cette adresse e-mail n’est pas valide.')
+  return new Error('Une erreur est survenue. Réessayez.')
 }
 
 async function llamar(promesa) {
@@ -34,7 +36,7 @@ export async function registrarse(nombre, email, password) {
 export const salir = () => llamar(supabase.auth.signOut())
 
 export const recuperar = (email) =>
-  llamar(supabase.auth.resetPasswordForEmail(email, { redirectTo: volverA() + '#/nueva-contrasena' }))
+  llamar(supabase.auth.resetPasswordForEmail(email, { redirectTo: volverA() + '#/nouveau-mot-de-passe' }))
 
 export const cambiarContrasena = (password) => llamar(supabase.auth.updateUser({ password }))
 

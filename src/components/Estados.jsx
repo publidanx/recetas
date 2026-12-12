@@ -6,13 +6,13 @@ export function AvisoConexion({ onReintentar, cargando }) {
       <div className="flex items-start gap-3">
         <Icon name="cloudOff" className="mt-0.5 text-accent" />
         <p className="text-sm leading-relaxed">
-          <strong className="font-semibold">Sin conexión con el servidor.</strong>{' '}
-          <span className="text-muted">Estás viendo la última copia guardada en este dispositivo.</span>
+          <strong className="font-semibold">Connexion au serveur impossible.</strong>{' '}
+          <span className="text-muted">Vous consultez la dernière copie enregistrée sur cet appareil.</span>
         </p>
       </div>
       <button className="btn btn-ghost self-start sm:self-auto" onClick={onReintentar} disabled={cargando}>
         <Icon name="refresh" size={16} className={cargando ? 'animate-spin' : ''} />
-        {cargando ? 'Conectando…' : 'Reintentar'}
+        {cargando ? 'Connexion…' : 'Réessayer'}
       </button>
     </div>
   )
@@ -24,12 +24,12 @@ export function EstadoError({ mensaje, onReintentar }) {
       <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
         <Icon name="cloudOff" size={28} />
       </span>
-      <h2 className="mt-6 font-display text-3xl font-semibold">No hemos podido conectar</h2>
+      <h2 className="mt-6 font-display text-3xl font-semibold">Connexion impossible</h2>
       <p className="mt-3 leading-relaxed text-muted">
-        {mensaje || 'El servidor de recetas no responde.'} A veces tarda en despertar: prueba de nuevo en unos segundos.
+        {mensaje || 'Le serveur de recettes ne répond pas.'} Il met parfois un moment à se réveiller&nbsp;: réessayez dans quelques secondes.
       </p>
       <button className="btn btn-primary mt-8" onClick={onReintentar}>
-        <Icon name="refresh" size={16} /> Reintentar
+        <Icon name="refresh" size={16} /> Réessayer
       </button>
     </div>
   )
@@ -41,12 +41,27 @@ export function EstadoVacio() {
       <span className="mx-auto grid size-16 place-items-center rounded-full bg-herb-soft text-herb">
         <Icon name="chef" size={28} />
       </span>
-      <h2 className="mt-6 font-display text-3xl font-semibold">Tu recetario está vacío</h2>
-      <p className="mt-3 text-muted">Empieza por ese plato que siempre te piden.</p>
-      <a href="#/nueva" className="btn btn-primary mt-8">
-        <Icon name="plus" size={16} /> Añadir la primera receta
+      <h2 className="mt-6 font-display text-3xl font-semibold">Votre recettier est vide</h2>
+      <p className="mt-3 text-muted">Commencez par le plat qu’on vous réclame toujours.</p>
+      <a href="#/nouvelle" className="btn btn-primary mt-8">
+        <Icon name="plus" size={16} /> Ajouter la première recette
       </a>
     </div>
+  )
+}
+
+export function CuentaSuspendida() {
+  return (
+    <main className="mx-auto max-w-md px-4 py-20 text-center">
+      <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent-soft text-accent">
+        <Icon name="alert" size={28} />
+      </span>
+      <h1 className="mt-6 font-display text-3xl font-semibold">Votre compte est suspendu</h1>
+      <p className="mt-3 text-muted">Vous pouvez toujours consulter les recettes, mais pas en publier ni en modifier.</p>
+      <a href="#/" className="btn btn-primary mt-8">
+        Voir les recettes
+      </a>
+    </main>
   )
 }
 
@@ -62,7 +77,7 @@ export function EsqueletoTarjeta() {
 
 export function EsqueletoInicio() {
   return (
-    <div role="status" aria-label="Cargando recetas">
+    <div role="status" aria-label="Chargement des recettes">
       <div className="grid gap-6 rounded-3xl border border-line bg-card p-3 md:grid-cols-5 md:gap-10 md:p-4">
         <div className="skeleton aspect-[4/3] rounded-2xl md:col-span-3 md:aspect-[16/11]" />
         <div className="space-y-4 p-3 md:col-span-2 md:self-center md:p-0">

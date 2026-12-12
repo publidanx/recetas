@@ -21,7 +21,7 @@ export function useSesion() {
     const { data } = supabase.auth.onAuthStateChange((evento, sesion) => {
       setUsuario(sesion?.user ?? null)
       setListo(true)
-      if (evento === 'PASSWORD_RECOVERY') ir('/nueva-contrasena')
+      if (evento === 'PASSWORD_RECOVERY') ir('/nouveau-mot-de-passe')
     })
 
     return () => {

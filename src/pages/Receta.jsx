@@ -4,13 +4,14 @@ import Foto from '../components/Foto'
 import Icon from '../components/Icon'
 import { useToast } from '../lib/toast'
 import { parseIngredientes, parsePasos } from '../lib/texto'
+import { registrarUso } from '../lib/uso'
 import { ir } from '../hooks/useRuta'
 import ModoCocina from './ModoCocina'
 
 function Volver() {
   return (
     <a href="#/" className="inline-flex items-center gap-2 rounded-full text-sm font-medium text-muted transition hover:text-ink">
-      <Icon name="arrowLeft" size={16} /> Todas las recetas
+      <Icon name="arrowLeft" size={16} /> Toutes les recettes
     </a>
   )
 }
@@ -18,7 +19,7 @@ function Volver() {
 export function RecetaNoEncontrada({ cargando }) {
   if (cargando) {
     return (
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6" role="status" aria-label="Cargando receta">
+      <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6" role="status" aria-label="Chargement de la recette">
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="space-y-4 lg:pt-24">
             <div className="skeleton h-14 w-4/5 rounded-xl" />
@@ -31,16 +32,16 @@ export function RecetaNoEncontrada({ cargando }) {
   }
   return (
     <main className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="font-display text-4xl font-semibold">No encontramos esta receta</h1>
-      <p className="mt-3 text-muted">Puede que se haya eliminado.</p>
+      <h1 className="font-display text-4xl font-semibold">Recette introuvable</h1>
+      <p className="mt-3 text-muted">Elle a peut-être été supprimée.</p>
       <a href="#/" className="btn btn-primary mt-8">
-        <Icon name="arrowLeft" size={16} /> Volver al recetario
+        <Icon name="arrowLeft" size={16} /> Retour aux recettes
       </a>
     </main>
   )
 }
 
-export default function Receta({ receta, esAutor, onEliminar }) {
+export default function Receta({ receta, puedeEditar, onEliminar }) {
   const toast = useToast()
   const ingredientes = useMemo(() => parseIngredientes(receta.ingredientes), [receta.ingredientes])
   const pasos = useMemo(() => parsePasos(receta.pasos), [receta.pasos])
@@ -50,8 +51,16 @@ export default function Receta({ receta, esAutor, onEliminar }) {
   const [cocinando, setCocinando] = useState(false)
 
   useEffect(() => {
-    document.title = `${receta.nombre} · Recetario`
+    document.title = `${receta.nombre} · Recettier`
   }, [receta.nombre])
+
+  useEffect(() => {
+    registrarUso('recette_vue', receta.id)
+  }, [receta.id])
+
+  useEffect(() => {
+    if (cocinando) registrarUso('mode_cuisine', receta.id)
+  }, [cocinando, receta.id])
 
   const alternar = (i) =>
     setMarcados((s) => {
@@ -65,7 +74,7 @@ export default function Receta({ receta, esAutor, onEliminar }) {
     setBorrando(true)
     try {
       await onEliminar(receta.id)
-      toast(`«${receta.nombre}» eliminada`)
+      toast(`«\u00a0${receta.nombre}\u00a0» supprimée`)
       ir('/')
     } catch (e) {
       toast(e.message, 'error')
@@ -88,30 +97,30 @@ export default function Receta({ receta, esAutor, onEliminar }) {
           <h1 className="font-display text-4xl leading-[1.02] font-semibold tracking-tight sm:text-6xl">{receta.nombre}</h1>
           {receta.autor_nombre && (
             <p className="mt-4 text-muted">
-              Receta de <span className="font-semibold text-ink">{receta.autor_nombre}</span>
+              Recette de <span className="font-semibold text-ink">{receta.autor_nombre}</span>
             </p>
           )}
           <dl className="mt-7 flex gap-10">
             <div>
-              <dt className="eyebrow">Ingredientes</dt>
+              <dt className="eyebrow">Ingrédients</dt>
               <dd className="mt-1 font-display text-4xl tabular-nums">{ingredientes.length}</dd>
             </div>
             <div>
-              <dt className="eyebrow">Pasos</dt>
+              <dt className="eyebrow">Étapes</dt>
               <dd className="mt-1 font-display text-4xl tabular-nums">{pasos.length}</dd>
             </div>
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
             <button className="btn btn-primary px-6 py-3 text-base" onClick={() => setCocinando(true)} disabled={!pasos.length}>
-              <Icon name="chef" size={18} /> Empezar a cocinar
+              <Icon name="chef" size={18} /> Commencer à cuisiner
             </button>
-            {esAutor && (
+            {puedeEditar && (
               <>
-                <a href={`#/receta/${receta.id}/editar`} className="btn btn-ghost py-3">
-                  <Icon name="pencil" size={16} /> Editar
+                <a href={`#/recette/${receta.id}/modifier`} className="btn btn-ghost py-3">
+                  <Icon name="pencil" size={16} /> Modifier
                 </a>
                 <button className="btn btn-ghost py-3 text-danger" onClick={() => setConfirmando(true)}>
-                  <Icon name="trash" size={16} /> Eliminar
+                  <Icon name="trash" size={16} /> Supprimer
                 </button>
               </>
             )}
@@ -122,17 +131,17 @@ export default function Receta({ receta, esAutor, onEliminar }) {
       <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
         <aside className="self-start rounded-3xl border border-line bg-card p-6 sm:p-8 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-2xl font-semibold">Ingredientes</h2>
+            <h2 className="font-display text-2xl font-semibold">Ingrédients</h2>
             {marcados.size > 0 && (
               <button className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline" onClick={() => setMarcados(new Set())}>
-                Desmarcar
+                Tout décocher
               </button>
             )}
           </div>
           {ingredientes.length ? (
             <>
               <p className="mt-1 text-sm text-muted">
-                {marcados.size} de {ingredientes.length} preparados
+                {marcados.size} sur {ingredientes.length} {ingredientes.length > 1 ? 'préparés' : 'préparé'}
               </p>
               <ul className="mt-4 divide-y divide-line">
                 {ingredientes.map((ing, i) => (
@@ -149,12 +158,12 @@ export default function Receta({ receta, esAutor, onEliminar }) {
               </ul>
             </>
           ) : (
-            <p className="mt-3 text-muted">Sin ingredientes apuntados.</p>
+            <p className="mt-3 text-muted">Aucun ingrédient indiqué.</p>
           )}
         </aside>
 
         <section>
-          <h2 className="font-display text-3xl font-semibold">Preparación</h2>
+          <h2 className="font-display text-3xl font-semibold">Préparation</h2>
           {pasos.length ? (
             <ol className="mt-8 space-y-9">
               {pasos.map((p, i) => (
@@ -167,15 +176,15 @@ export default function Receta({ receta, esAutor, onEliminar }) {
               ))}
             </ol>
           ) : (
-            <p className="mt-4 text-muted">Todavía no hay pasos.{esAutor && ' Puedes añadirlos desde Editar.'}</p>
+            <p className="mt-4 text-muted">Pas encore d’étapes.{puedeEditar && ' Ajoutez-les avec «\u00a0Modifier\u00a0».'}</p>
           )}
         </section>
       </div>
 
       <Confirmar
         abierto={confirmando}
-        titulo="¿Eliminar esta receta?"
-        texto={`«${receta.nombre}» se borrará para siempre.`}
+        titulo="Supprimer cette recette&nbsp;?"
+        texto={`«\u00a0${receta.nombre}\u00a0» sera supprimée définitivement.`}
         ocupado={borrando}
         onConfirmar={eliminar}
         onCancelar={() => setConfirmando(false)}

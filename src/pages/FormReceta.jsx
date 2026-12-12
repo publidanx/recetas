@@ -18,14 +18,14 @@ export default function FormReceta({ receta, onGuardar }) {
   const urlLocal = useRef(null)
 
   useEffect(() => {
-    document.title = `${editando ? 'Editar receta' : 'Nueva receta'} · Recetario`
+    document.title = `${editando ? 'Modifier la recette' : 'Nouvelle recette'} · Recettier`
     return () => urlLocal.current && URL.revokeObjectURL(urlLocal.current)
   }, [editando])
 
   const elegirFoto = (file) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setErrores((e) => ({ ...e, foto: 'Ese archivo no es una imagen.' }))
+      setErrores((e) => ({ ...e, foto: 'Ce fichier n’est pas une image.' }))
       return
     }
     if (urlLocal.current) URL.revokeObjectURL(urlLocal.current)
@@ -38,16 +38,16 @@ export default function FormReceta({ receta, onGuardar }) {
   const enviar = async (e) => {
     e.preventDefault()
     const errs = {}
-    if (!nombre.trim()) errs.nombre = 'Ponle un nombre a la receta.'
-    if (!editando && !foto) errs.foto = 'Añade una foto del plato.'
+    if (!nombre.trim()) errs.nombre = 'Donnez un nom à la recette.'
+    if (!editando && !foto) errs.foto = 'Ajoutez une photo du plat.'
     setErrores(errs)
     if (Object.keys(errs).length) return
 
     setGuardando(true)
     try {
       const guardada = await onGuardar({ nombre: nombre.trim(), ingredientes, pasos, foto })
-      toast(editando ? 'Cambios guardados' : '¡Receta guardada!')
-      ir(`/receta/${guardada.id}`)
+      toast(editando ? 'Modifications enregistrées' : 'Recette enregistrée\u00a0!')
+      ir(`/recette/${guardada.id}`)
     } catch (err) {
       toast(err.message, 'error')
       setGuardando(false)
@@ -56,15 +56,15 @@ export default function FormReceta({ receta, onGuardar }) {
 
   const nIng = parseIngredientes(ingredientes).length
   const nPasos = parsePasos(pasos).length
-  const volver = editando ? `#/receta/${receta.id}` : '#/'
+  const volver = editando ? `#/recette/${receta.id}` : '#/'
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6">
       <a href={volver} className="inline-flex items-center gap-2 text-sm font-medium text-muted transition hover:text-ink">
-        <Icon name="arrowLeft" size={16} /> {editando ? 'Volver a la receta' : 'Volver'}
+        <Icon name="arrowLeft" size={16} /> {editando ? 'Retour à la recette' : 'Retour'}
       </a>
       <h1 className="mt-6 font-display text-4xl font-semibold tracking-tight sm:text-6xl">
-        {editando ? 'Editar receta' : 'Nueva receta'}
+        {editando ? 'Modifier la recette' : 'Nouvelle recette'}
       </h1>
 
       <form onSubmit={enviar} noValidate className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-14">
@@ -88,9 +88,9 @@ export default function FormReceta({ receta, onGuardar }) {
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirFoto(e.target.files?.[0])} />
             {preview ? (
               <>
-                <img src={preview} alt="Vista previa del plato" className="h-full w-full object-cover" />
+                <img src={preview} alt="Aperçu du plat" className="h-full w-full object-cover" />
                 <span className="absolute inset-x-3 bottom-3 inline-flex items-center justify-center gap-2 rounded-full bg-black/55 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition group-hover:bg-black/70">
-                  <Icon name="camera" size={16} /> Cambiar foto
+                  <Icon name="camera" size={16} /> Changer la photo
                 </span>
               </>
             ) : (
@@ -98,8 +98,8 @@ export default function FormReceta({ receta, onGuardar }) {
                 <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent">
                   <Icon name="camera" size={24} />
                 </span>
-                <span className="font-semibold">Añade una foto del plato</span>
-                <span className="text-sm text-muted">Pulsa o arrastra una imagen aquí</span>
+                <span className="font-semibold">Ajoutez une photo du plat</span>
+                <span className="text-sm text-muted">Cliquez ou déposez une image ici</span>
               </span>
             )}
           </label>
@@ -110,13 +110,13 @@ export default function FormReceta({ receta, onGuardar }) {
         <div className="space-y-7">
           <div>
             <label htmlFor="nombre" className="eyebrow">
-              Nombre
+              Nom
             </label>
             <input
               id="nombre"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              placeholder="Tarta de queso de la abuela"
+              placeholder="La tarte aux pommes de Mamie"
               aria-invalid={Boolean(errores.nombre)}
               className={`field mt-2 font-display text-2xl ${errores.nombre ? 'border-danger' : ''}`}
             />
@@ -126,16 +126,16 @@ export default function FormReceta({ receta, onGuardar }) {
           <div>
             <div className="flex items-baseline justify-between">
               <label htmlFor="ingredientes" className="eyebrow">
-                Ingredientes
+                Ingrédients
               </label>
-              <span className="text-xs text-muted">{nIng ? `${nIng} detectados` : 'Uno por línea'}</span>
+              <span className="text-xs text-muted">{nIng ? `${nIng} ingrédient${nIng > 1 ? 's' : ''}` : 'Un par ligne'}</span>
             </div>
             <textarea
               id="ingredientes"
               value={ingredientes}
               onChange={(e) => setIngredientes(e.target.value)}
               rows={7}
-              placeholder={'200 g de harina\n3 huevos\n1 pizca de sal'}
+              placeholder={'200 g de farine\n3 œufs\n1 pincée de sel'}
               className="field mt-2 resize-y leading-relaxed"
             />
           </div>
@@ -143,32 +143,32 @@ export default function FormReceta({ receta, onGuardar }) {
           <div>
             <div className="flex items-baseline justify-between">
               <label htmlFor="pasos" className="eyebrow">
-                Preparación
+                Préparation
               </label>
-              <span className="text-xs text-muted">{nPasos ? `${nPasos} pasos` : 'Un paso por línea'}</span>
+              <span className="text-xs text-muted">{nPasos ? `${nPasos} étape${nPasos > 1 ? 's' : ''}` : 'Une étape par ligne'}</span>
             </div>
             <textarea
               id="pasos"
               value={pasos}
               onChange={(e) => setPasos(e.target.value)}
               rows={10}
-              placeholder={'Precalienta el horno a 180 °C.\nMezcla la harina con los huevos.\nHornea 25 minutos.'}
+              placeholder={'Préchauffer le four à 180 °C.\nMélanger la farine et les œufs.\nEnfourner 25 minutes.'}
               className="field mt-2 resize-y leading-relaxed"
             />
           </div>
 
           <div className="flex flex-col-reverse gap-3 border-t border-line pt-7 sm:flex-row sm:justify-end">
             <a href={volver} className="btn btn-ghost py-3">
-              Cancelar
+              Annuler
             </a>
             <button type="submit" className="btn btn-primary px-8 py-3 text-base" disabled={guardando}>
               {guardando ? (
                 <>
-                  <Icon name="refresh" size={16} className="animate-spin" /> Guardando…
+                  <Icon name="refresh" size={16} className="animate-spin" /> Enregistrement…
                 </>
               ) : (
                 <>
-                  <Icon name="check" size={18} /> {editando ? 'Guardar cambios' : 'Guardar receta'}
+                  <Icon name="check" size={18} /> {editando ? 'Enregistrer les modifications' : 'Enregistrer la recette'}
                 </>
               )}
             </button>

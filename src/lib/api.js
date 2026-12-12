@@ -12,12 +12,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 function amigable(error) {
   const msg = String(error?.message || error || '')
   if (/abort|fetch|network|timeout|load failed/i.test(msg)) {
-    return new Error('No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', { cause: error })
+    return new Error('Connexion au serveur impossible. Vérifiez votre connexion et réessayez.', { cause: error })
   }
   if (/row-level security|permission denied|not authorized|unauthorized/i.test(msg)) {
-    return new Error('No tienes permiso para hacer eso. ¿Has iniciado sesión con la cuenta correcta?', { cause: error })
+    return new Error('Vous n’avez pas l’autorisation de faire cela. Êtes-vous connecté avec le bon compte\u00a0?', { cause: error })
   }
-  return new Error(msg || 'Algo salió mal. Inténtalo de nuevo.', { cause: error })
+  return new Error('Une erreur est survenue. Réessayez.', { cause: error })
 }
 
 /** Ejecuta una consulta de Supabase con tiempo máximo. `crear` recibe un AbortSignal. */
@@ -101,6 +101,25 @@ async function subirFoto(file) {
   await ejecutar(() => supabase.storage.from(BUCKET).upload(nombre, lista, { contentType: lista.type }))
   return supabase.storage.from(BUCKET).getPublicUrl(nombre).data.publicUrl
 }
+
+// ---------- perfil y administración ----------
+
+export const leerPerfil = (id) =>
+  reintentar(() =>
+    ejecutar((signal) => supabase.from('perfiles').select('id, nombre, rol, suspendido').eq('id', id).abortSignal(signal).maybeSingle()),
+  )
+
+const leerAdmin = (fn) => reintentar(() => ejecutar((signal) => supabase.rpc(fn).abortSignal(signal)))
+
+export async function leerPanel() {
+  const [resumen, usuarios, registro] = await Promise.all(['admin_resumen', 'admin_usuarios', 'admin_registro'].map(leerAdmin))
+  return { resumen, usuarios, registro }
+}
+
+export const cambiarUsuario = (id, { rol, suspendido }) =>
+  ejecutar((signal) =>
+    supabase.rpc('admin_cambiar_usuario', { p_id: id, p_rol: rol, p_suspendido: suspendido }).abortSignal(signal),
+  )
 
 // ---------- recetas ----------
 

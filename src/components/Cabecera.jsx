@@ -4,7 +4,7 @@ import { useToast } from '../lib/toast'
 import { ir } from '../hooks/useRuta'
 import Icon from './Icon'
 
-function MenuUsuario({ usuario }) {
+function MenuUsuario({ usuario, admin }) {
   const toast = useToast()
   const [abierto, setAbierto] = useState(false)
   const ref = useRef(null)
@@ -27,7 +27,7 @@ function MenuUsuario({ usuario }) {
     setAbierto(false)
     try {
       await salir()
-      toast('Has cerrado sesión')
+      toast('Déconnexion effectuée')
       ir('/')
     } catch (e) {
       toast(e.message, 'error')
@@ -40,7 +40,7 @@ function MenuUsuario({ usuario }) {
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
         aria-haspopup="menu"
-        aria-label={`Cuenta de ${nombre}`}
+        aria-label={`Compte de ${nombre}`}
         className="grid size-10 place-items-center rounded-full border border-line bg-card font-display text-lg font-semibold transition hover:border-ink/30"
       >
         {nombre.charAt(0).toUpperCase()}
@@ -51,8 +51,13 @@ function MenuUsuario({ usuario }) {
             <p className="truncate font-semibold">{nombre}</p>
             <p className="truncate text-sm text-muted">{usuario.email}</p>
           </div>
+          {admin && (
+            <a role="menuitem" href="#/admin" onClick={() => setAbierto(false)} className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-medium transition hover:bg-paper">
+              <Icon name="chart" size={16} /> Administration
+            </a>
+          )}
           <button role="menuitem" onClick={cerrarSesion} className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-medium transition hover:bg-paper">
-            <Icon name="logout" size={16} /> Cerrar sesión
+            <Icon name="logout" size={16} /> Se déconnecter
           </button>
         </div>
       )}
@@ -60,7 +65,7 @@ function MenuUsuario({ usuario }) {
   )
 }
 
-export default function Cabecera({ usuario, listo, mostrarNueva = true }) {
+export default function Cabecera({ usuario, admin, listo, mostrarNueva = true }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -68,19 +73,19 @@ export default function Cabecera({ usuario, listo, mostrarNueva = true }) {
           <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-ink">
             <Icon name="chef" size={18} />
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight">Recetario</span>
+          <span className="font-display text-xl font-semibold tracking-tight">Recettier</span>
         </a>
         <div className="flex items-center gap-2 sm:gap-3">
           {mostrarNueva && (
-            <a href="#/nueva" className="btn btn-primary">
+            <a href="#/nouvelle" className="btn btn-primary">
               <Icon name="plus" size={18} />
-              <span className="hidden sm:inline">Nueva receta</span>
-              <span className="sm:hidden">Nueva</span>
+              <span className="hidden sm:inline">Nouvelle recette</span>
+              <span className="sm:hidden">Ajouter</span>
             </a>
           )}
-          {listo && (usuario ? <MenuUsuario usuario={usuario} /> : (
-            <a href="#/entrar" className="btn btn-ghost">
-              Entrar
+          {listo && (usuario ? <MenuUsuario usuario={usuario} admin={admin} /> : (
+            <a href="#/connexion" className="btn btn-ghost">
+              Connexion
             </a>
           ))}
         </div>

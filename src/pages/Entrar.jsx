@@ -5,9 +5,9 @@ import { useToast } from '../lib/toast'
 import { ir } from '../hooks/useRuta'
 
 const TITULOS = {
-  entrar: ['Hola de nuevo', 'Entra para añadir y editar tus recetas.'],
-  registro: ['Crea tu cuenta', 'Guarda tus recetas y compártelas con todos.'],
-  recuperar: ['¿Olvidaste la contraseña?', 'Te enviamos un enlace para crear una nueva.'],
+  entrar: ['Bon retour', 'Connectez-vous pour ajouter et modifier vos recettes.'],
+  registro: ['Créez votre compte', 'Gardez vos recettes et partagez-les avec tous.'],
+  recuperar: ['Mot de passe oublié\u00a0?', 'Nous vous envoyons un lien pour en créer un nouveau.'],
 }
 
 function Campo({ id, etiqueta, ...props }) {
@@ -32,7 +32,7 @@ export default function Entrar({ destino = '/', motivo }) {
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
-    document.title = `${TITULOS[modo][0]} · Recetario`
+    document.title = `${TITULOS[modo][0]} · Recettier`
   }, [modo])
 
   const cambiarModo = (m) => {
@@ -45,29 +45,29 @@ export default function Entrar({ destino = '/', motivo }) {
     e.preventDefault()
     setError('')
     setAviso('')
-    if (!email.trim()) return setError('Escribe tu email.')
-    if (modo !== 'recuperar' && password.length < 6) return setError('La contraseña debe tener al menos 6 caracteres.')
-    if (modo === 'registro' && !nombre.trim()) return setError('Dinos cómo te llamas.')
+    if (!email.trim()) return setError('Saisissez votre e-mail.')
+    if (modo !== 'recuperar' && password.length < 6) return setError('Le mot de passe doit contenir au moins 6 caractères.')
+    if (modo === 'registro' && !nombre.trim()) return setError('Indiquez votre nom.')
 
     setEnviando(true)
     try {
       if (modo === 'entrar') {
         await entrar(email.trim(), password)
-        toast('¡Bienvenido!')
+        toast('Bienvenue\u00a0!')
         ir(destino)
       } else if (modo === 'registro') {
         const { necesitaConfirmar } = await registrarse(nombre.trim(), email.trim(), password)
         if (necesitaConfirmar) {
-          setAviso(`Te hemos enviado un correo a ${email.trim()}. Pulsa el enlace para activar tu cuenta y luego entra.`)
+          setAviso(`Nous avons envoyé un e-mail à ${email.trim()}. Cliquez sur le lien pour activer votre compte, puis connectez-vous.`)
           setModo('entrar')
           setPassword('')
         } else {
-          toast(`¡Cuenta creada! Hola, ${nombre.trim()}`)
+          toast(`Compte créé\u00a0! Bonjour, ${nombre.trim()}`)
           ir(destino)
         }
       } else {
         await recuperar(email.trim())
-        setAviso('Si existe una cuenta con ese email, te llegará un enlace para cambiar la contraseña.')
+        setAviso('Si un compte existe avec cet e-mail, vous recevrez un lien pour changer le mot de passe.')
       }
     } catch (err) {
       setError(err.message)
@@ -90,8 +90,8 @@ export default function Entrar({ destino = '/', motivo }) {
         {modo !== 'recuperar' && (
           <div className="mt-7 grid grid-cols-2 rounded-full border border-line p-1 text-sm font-semibold" role="tablist">
             {[
-              ['entrar', 'Entrar'],
-              ['registro', 'Crear cuenta'],
+              ['entrar', 'Connexion'],
+              ['registro', 'Créer un compte'],
             ].map(([m, txt]) => (
               <button
                 key={m}
@@ -109,31 +109,31 @@ export default function Entrar({ destino = '/', motivo }) {
 
         <form onSubmit={enviar} noValidate className="mt-7 space-y-5">
           {modo === 'registro' && (
-            <Campo id="nombre" etiqueta="Tu nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Ana" />
+            <Campo id="nombre" etiqueta="Votre nom" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" placeholder="Anne" />
           )}
           <Campo
             id="email"
-            etiqueta="Email"
+            etiqueta="E-mail"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            placeholder="tu@correo.com"
+            placeholder="vous@exemple.fr"
           />
           {modo !== 'recuperar' && (
             <div>
               <Campo
                 id="password"
-                etiqueta="Contraseña"
+                etiqueta="Mot de passe"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={modo === 'registro' ? 'new-password' : 'current-password'}
-                placeholder={modo === 'registro' ? 'Mínimo 6 caracteres' : ''}
+                placeholder={modo === 'registro' ? '6 caractères minimum' : ''}
               />
               {modo === 'entrar' && (
                 <button type="button" onClick={() => cambiarModo('recuperar')} className="mt-2 text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-                  ¿Olvidaste la contraseña?
+                  Mot de passe oublié&nbsp;?
                 </button>
               )}
             </div>
@@ -152,12 +152,18 @@ export default function Entrar({ destino = '/', motivo }) {
 
           <button type="submit" className="btn btn-primary w-full py-3 text-base" disabled={enviando}>
             {enviando && <Icon name="refresh" size={16} className="animate-spin" />}
-            {modo === 'entrar' ? 'Entrar' : modo === 'registro' ? 'Crear cuenta' : 'Enviar enlace'}
+            {modo === 'entrar' ? 'Se connecter' : modo === 'registro' ? 'Créer un compte' : 'Envoyer le lien'}
           </button>
+
+          {modo === 'registro' && (
+            <p className="text-sm leading-relaxed text-muted">
+              Votre e-mail et votre activité (recettes consultées, ajoutées ou modifiées) sont visibles par les administrateurs du site.
+            </p>
+          )}
 
           {modo === 'recuperar' && (
             <button type="button" onClick={() => cambiarModo('entrar')} className="btn w-full text-muted hover:text-ink">
-              <Icon name="arrowLeft" size={16} /> Volver a entrar
+              <Icon name="arrowLeft" size={16} /> Retour à la connexion
             </button>
           )}
         </form>

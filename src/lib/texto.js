@@ -15,11 +15,11 @@ export function parseIngredientes(texto) {
 
 export function parsePasos(texto) {
   let ls = lineas(texto)
-    .map((s) => s.replace(/^(?:paso\s*)?\d+\s*[.):]\s*|^[-•*·–]+\s*/i, '').trim())
+    .map((s) => s.replace(/^(?:(?:paso|étape)\s*)?\d+\s*[.):]\s*|^[-•*·–]+\s*/i, '').trim())
     .filter(Boolean)
   // Un único párrafo largo: lo separamos en frases
   if (ls.length === 1 && ls[0].length > 160) {
-    const frases = ls[0].split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/)
+    const frases = ls[0].split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-ÞŒ¿¡])/)
     if (frases.length > 1) ls = frases
   }
   return ls

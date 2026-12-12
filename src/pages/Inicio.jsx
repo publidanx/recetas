@@ -7,7 +7,7 @@ import { normalizar, parseIngredientes, parsePasos } from '../lib/texto'
 function resumen(r) {
   const ni = parseIngredientes(r.ingredientes).length
   const np = parsePasos(r.pasos).length
-  return [ni && `${ni} ingredientes`, np && `${np} pasos`].filter(Boolean).join(' · ') || 'Sin detalles todavía'
+  return [ni && `${ni} ingrédient${ni > 1 ? 's' : ''}`, np && `${np} étape${np > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || 'Pas encore de détails'
 }
 
 function Destacada({ receta }) {
@@ -15,7 +15,7 @@ function Destacada({ receta }) {
   const visibles = ingredientes.slice(0, 6)
   return (
     <a
-      href={`#/receta/${receta.id}`}
+      href={`#/recette/${receta.id}`}
       className="group animate-rise grid items-center gap-6 rounded-3xl border border-line bg-card p-3 shadow-sm transition hover:shadow-xl md:grid-cols-5 md:gap-10 md:p-4"
     >
       <div className="overflow-hidden rounded-2xl md:col-span-3">
@@ -28,7 +28,7 @@ function Destacada({ receta }) {
       </div>
       <div className="px-3 pb-5 md:col-span-2 md:p-0 md:pr-6">
         <span className="inline-flex rounded-full bg-herb-soft px-3 py-1 text-xs font-semibold tracking-wider text-herb uppercase">
-          La más reciente
+          La plus récente
         </span>
         <h2 className="mt-4 font-display text-3xl leading-[1.05] font-semibold sm:text-5xl">{receta.nombre}</h2>
         {visibles.length > 0 && (
@@ -44,7 +44,7 @@ function Destacada({ receta }) {
           </ul>
         )}
         <span className="mt-7 inline-flex items-center gap-2 font-semibold text-accent">
-          Ver receta <Icon name="arrowRight" size={18} className="transition group-hover:translate-x-1" />
+          Voir la recette <Icon name="arrowRight" size={18} className="transition group-hover:translate-x-1" />
         </span>
       </div>
     </a>
@@ -54,7 +54,7 @@ function Destacada({ receta }) {
 function Tarjeta({ receta, indice }) {
   return (
     <a
-      href={`#/receta/${receta.id}`}
+      href={`#/recette/${receta.id}`}
       className="group animate-rise block rounded-2xl"
       style={{ animationDelay: `${Math.min(indice, 8) * 60}ms` }}
     >
@@ -69,7 +69,7 @@ function Tarjeta({ receta, indice }) {
         {receta.nombre}
       </h3>
       <p className="mt-1 text-sm text-muted">
-        {receta.autor_nombre && <>De {receta.autor_nombre} · </>}
+        {receta.autor_nombre && <>Par {receta.autor_nombre} · </>}
         {resumen(receta)}
       </p>
     </a>
@@ -80,7 +80,7 @@ export default function Inicio({ recetas, estado, error, desdeCache, recargar })
   const [busqueda, setBusqueda] = useState('')
 
   useEffect(() => {
-    document.title = 'Recetario'
+    document.title = 'Recettier'
   }, [])
 
   const filtradas = useMemo(() => {
@@ -100,8 +100,8 @@ export default function Inicio({ recetas, estado, error, desdeCache, recargar })
   else if (buscando && filtradas.length === 0)
     contenido = (
       <div className="py-16 text-center">
-        <p className="font-display text-2xl">Nada con «{busqueda.trim()}»</p>
-        <p className="mt-2 text-muted">Prueba con otro plato o un ingrediente.</p>
+        <p className="font-display text-2xl">Aucun résultat pour «&nbsp;{busqueda.trim()}&nbsp;»</p>
+        <p className="mt-2 text-muted">Essayez un autre plat ou un ingrédient.</p>
       </div>
     )
   else
@@ -110,7 +110,7 @@ export default function Inicio({ recetas, estado, error, desdeCache, recargar })
         {!buscando && <Destacada receta={destacada} />}
         {(buscando ? filtradas : resto).length > 0 && (
           <section className={buscando ? '' : 'mt-16'}>
-            {!buscando && <h2 className="eyebrow mb-6">Todas las recetas</h2>}
+            {!buscando && <h2 className="eyebrow mb-6">Toutes les recettes</h2>}
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {(buscando ? filtradas : resto).map((r, i) => (
                 <Tarjeta key={r.id} receta={r} indice={i} />
@@ -125,21 +125,21 @@ export default function Inicio({ recetas, estado, error, desdeCache, recargar })
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <section className="pt-10 pb-10 sm:pt-16 sm:pb-14">
         <p className="eyebrow">
-          Cuaderno de cocina
-          {hayRecetas && ` · ${recetas.length} ${recetas.length === 1 ? 'receta' : 'recetas'}`}
-          {hayRecetas && estado === 'cargando' && ' · actualizando…'}
+          Carnet de cuisine
+          {hayRecetas && ` · ${recetas.length} ${recetas.length === 1 ? 'recette' : 'recettes'}`}
+          {hayRecetas && estado === 'cargando' && ' · mise à jour…'}
         </p>
         <h1 className="mt-4 max-w-3xl font-display text-5xl leading-[0.98] font-semibold tracking-tight sm:text-7xl">
-          Recetas de casa, <em className="font-normal text-accent italic">bien guardadas.</em>
+          Recettes maison, <em className="font-normal text-accent italic">bien gardées.</em>
         </h1>
         <label className="relative mt-9 block max-w-xl">
-          <span className="sr-only">Buscar recetas</span>
+          <span className="sr-only">Rechercher une recette</span>
           <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Busca un plato o un ingrediente…"
+            placeholder="Cherchez un plat ou un ingrédient…"
             className="field rounded-full py-3.5 pl-12"
           />
         </label>
