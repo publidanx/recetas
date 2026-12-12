@@ -98,7 +98,7 @@ async function subirFoto(file) {
   const lista = await prepararFoto(file)
   const limpio = lista.name.normalize('NFD').replace(/[^\w.-]+/g, '_')
   const nombre = `${Date.now()}-${limpio}`
-  await ejecutar(() => supabase.storage.from(BUCKET).upload(nombre, lista, { contentType: lista.type }))
+  await ejecutar(() => supabase.storage.from(BUCKET).upload(nombre, lista, { contentType: lista.type, cacheControl: '31536000' }))
   return supabase.storage.from(BUCKET).getPublicUrl(nombre).data.publicUrl
 }
 

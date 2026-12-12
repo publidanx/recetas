@@ -91,7 +91,7 @@ export default function Receta({ receta, puedeEditar, onEliminar }) {
 
       <header className="mt-6 grid items-end gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="animate-rise overflow-hidden rounded-3xl lg:order-2">
-          <Foto key={receta.imagen_url} src={receta.imagen_url} alt={receta.nombre} loading="eager" className="aspect-[4/3] w-full" />
+          <Foto key={receta.imagen_url} src={receta.imagen_url} alt={receta.nombre} loading="eager" sizes="(min-width: 1152px) 524px, (min-width: 1024px) 46vw, 94vw" className="aspect-[4/3] w-full" />
         </div>
         <div className="lg:pb-4">
           <h1 className="font-display text-4xl leading-[1.02] font-semibold tracking-tight sm:text-6xl">{receta.nombre}</h1>

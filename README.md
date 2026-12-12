@@ -10,6 +10,7 @@ Recettes maison, bien gardées. La web está en francés; el código y esta guí
 - Alta y edición de recetas, incluida la foto (se reduce automáticamente antes de subirla).
 - Si Supabase no responde: reintentos automáticos, aviso con botón *Reintentar* y la última copia guardada en el navegador.
 - Modo oscuro automático según el sistema.
+- Fotos ligeras: Vercel las sirve reducidas y en caché (`vercel.json`, `src/lib/fotos.js`); los originales no se tocan.
 
 ## Usuarios
 

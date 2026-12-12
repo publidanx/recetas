@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "images": {
+    "sizes": [
+      400,
+      640,
+      828,
+      1200
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "srpzqbdctswcosoufqvj.supabase.co",
+        "pathname": "^/storage/v1/object/public/imagen_recetas/.*$"
+      }
+    ]
+  }
+}

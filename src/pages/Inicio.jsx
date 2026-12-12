@@ -23,6 +23,7 @@ function Destacada({ receta }) {
           src={receta.imagen_url}
           alt={receta.nombre}
           loading="eager"
+          sizes="(min-width: 1152px) 640px, (min-width: 768px) 58vw, 94vw"
           className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.03] md:aspect-[16/11]"
         />
       </div>
@@ -62,6 +63,7 @@ function Tarjeta({ receta, indice }) {
         <Foto
           src={receta.imagen_url}
           alt={receta.nombre}
+          sizes="(min-width: 1152px) 352px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw"
           className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.04]"
         />
       </div>
