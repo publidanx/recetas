@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
+import { prepararFoto } from '../lib/api'
 import { useToast } from '../lib/toast'
 import { parseIngredientes, parsePasos } from '../lib/texto'
 import { ir } from '../hooks/useRuta'
@@ -14,6 +15,7 @@ export default function FormReceta({ receta, onGuardar }) {
   const [preview, setPreview] = useState(receta?.imagen_url ?? null)
   const [arrastrando, setArrastrando] = useState(false)
   const [guardando, setGuardando] = useState(false)
+  const [preparando, setPreparando] = useState(false)
   const [errores, setErrores] = useState({})
   const urlLocal = useRef(null)
 
@@ -22,17 +24,22 @@ export default function FormReceta({ receta, onGuardar }) {
     return () => urlLocal.current && URL.revokeObjectURL(urlLocal.current)
   }, [editando])
 
-  const elegirFoto = (file) => {
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      setErrores((e) => ({ ...e, foto: 'Ce fichier n’est pas une image.' }))
-      return
-    }
-    if (urlLocal.current) URL.revokeObjectURL(urlLocal.current)
-    urlLocal.current = URL.createObjectURL(file)
-    setFoto(file)
-    setPreview(urlLocal.current)
+  // La foto se ajusta nada más elegirla: la vista previa y la subida usan ya la versión ligera.
+  const elegirFoto = async (original) => {
+    if (!original) return
+    setPreparando(true)
     setErrores((e) => ({ ...e, foto: undefined }))
+    try {
+      const file = await prepararFoto(original)
+      if (urlLocal.current) URL.revokeObjectURL(urlLocal.current)
+      urlLocal.current = URL.createObjectURL(file)
+      setFoto(file)
+      setPreview(urlLocal.current)
+    } catch (err) {
+      setErrores((e) => ({ ...e, foto: err.message }))
+    } finally {
+      setPreparando(false)
+    }
   }
 
   const enviar = async (e) => {
@@ -41,7 +48,7 @@ export default function FormReceta({ receta, onGuardar }) {
     if (!nombre.trim()) errs.nombre = 'Donnez un nom à la recette.'
     if (!editando && !foto) errs.foto = 'Ajoutez une photo du plat.'
     setErrores(errs)
-    if (Object.keys(errs).length) return
+    if (Object.keys(errs).length || preparando) return
 
     setGuardando(true)
     try {
@@ -85,7 +92,21 @@ export default function FormReceta({ receta, onGuardar }) {
               arrastrando ? 'border-accent bg-accent-soft' : errores.foto ? 'border-danger' : 'border-line bg-card hover:border-accent/50'
             } ${preview ? 'border-solid border-transparent' : ''}`}
           >
-            <input type="file" accept="image/*" className="sr-only" onChange={(e) => elegirFoto(e.target.files?.[0])} />
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={preparando}
+              onChange={(e) => {
+                elegirFoto(e.target.files?.[0])
+                e.target.value = '' // permite volver a elegir el mismo archivo
+              }}
+            />
+            {preparando && (
+              <span className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-card/80 text-sm font-semibold backdrop-blur-sm">
+                <Icon name="refresh" size={16} className="animate-spin" /> Optimisation de la photo…
+              </span>
+            )}
             {preview ? (
               <>
                 <img src={preview} alt="Aperçu du plat" className="h-full w-full object-cover" />
@@ -161,7 +182,7 @@ export default function FormReceta({ receta, onGuardar }) {
             <a href={volver} className="btn btn-ghost py-3">
               Annuler
             </a>
-            <button type="submit" className="btn btn-primary px-8 py-3 text-base" disabled={guardando}>
+            <button type="submit" className="btn btn-primary px-8 py-3 text-base" disabled={guardando || preparando}>
               {guardando ? (
                 <>
                   <Icon name="refresh" size={16} className="animate-spin" /> Enregistrement…

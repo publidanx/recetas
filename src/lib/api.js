@@ -14,18 +14,33 @@ function amigable(error) {
   if (/abort|fetch|network|timeout|load failed/i.test(msg)) {
     return new Error('Connexion au serveur impossible. Vérifiez votre connexion et réessayez.', { cause: error })
   }
+  if (/exceeded the maximum|too large|payload|413/i.test(msg)) {
+    return new Error('Cette photo est trop lourde. Choisissez-en une autre.', { cause: error })
+  }
+  if (/mime|invalid_mime_type|not supported/i.test(msg)) {
+    return new Error('Ce format de photo n’est pas accepté. Utilisez JPEG ou PNG.', { cause: error })
+  }
   if (/row-level security|permission denied|not authorized|unauthorized/i.test(msg)) {
     return new Error('Vous n’avez pas l’autorisation de faire cela. Êtes-vous connecté avec le bon compte\u00a0?', { cause: error })
   }
   return new Error('Une erreur est survenue. Réessayez.', { cause: error })
 }
 
-/** Ejecuta una consulta de Supabase con tiempo máximo. `crear` recibe un AbortSignal. */
-async function ejecutar(crear) {
+/**
+ * Ejecuta una consulta de Supabase con tiempo máximo. `crear` recibe un AbortSignal.
+ * Si la operación no lo usa (las subidas), el tiempo máximo corta la espera igualmente.
+ */
+async function ejecutar(crear, ms = TIMEOUT_MS) {
   const ctrl = new AbortController()
-  const t = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  let t
+  const limite = new Promise((_, rechazar) => {
+    t = setTimeout(() => {
+      ctrl.abort()
+      rechazar(new Error('timeout'))
+    }, ms)
+  })
   try {
-    const { data, error } = await crear(ctrl.signal)
+    const { data, error } = await Promise.race([crear(ctrl.signal), limite])
     if (error) throw error
     return data
   } catch (e) {
@@ -71,26 +86,60 @@ export function guardarCache(recetas) {
 
 // ---------- fotos ----------
 
-/** Reduce fotos grandes (las del móvil pesan mucho) antes de subirlas. */
-export async function prepararFoto(file, max = 1800) {
-  if (!file?.type?.startsWith('image/') || file.type === 'image/gif') return file
+// Toda foto se ajusta en el navegador antes de subirla: como mucho 1600 px de lado y ~900 KB.
+const LADO_MAX = 1600
+const PESO_OBJETIVO = 900 * 1024
+const ILEGIBLE = 'Impossible de lire cette image. Choisissez une photo au format JPEG ou PNG.'
+
+/** Decodifica la imagen; si createImageBitmap no puede (p. ej. HEIC en Safari), lo intenta con <img>. */
+async function decodificar(file) {
   try {
-    const bmp = await createImageBitmap(file)
-    const escala = Math.min(1, max / Math.max(bmp.width, bmp.height))
-    if (escala === 1 && file.size < 1.5e6) {
-      bmp.close()
-      return file
-    }
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.round(bmp.width * escala)
-    canvas.height = Math.round(bmp.height * escala)
-    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
-    bmp.close()
-    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.85))
-    if (!blob) return file
-    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
+    return { fuente: bmp, ancho: bmp.width, alto: bmp.height, cerrar: () => bmp.close() }
   } catch {
-    return file
+    const url = URL.createObjectURL(file)
+    try {
+      const img = new Image()
+      img.src = url
+      await img.decode()
+      return { fuente: img, ancho: img.naturalWidth, alto: img.naturalHeight, cerrar: () => URL.revokeObjectURL(url) }
+    } catch {
+      URL.revokeObjectURL(url)
+      return null
+    }
+  }
+}
+
+const aBlob = (canvas, calidad) => new Promise((r) => canvas.toBlob(r, 'image/jpeg', calidad))
+
+/** Devuelve una foto lista para subir, o lanza un error con un mensaje para el usuario. */
+export async function prepararFoto(file) {
+  if (!file?.type?.startsWith('image/')) throw new Error('Ce fichier n’est pas une image.')
+  const img = await decodificar(file)
+  if (!img?.ancho) throw new Error(ILEGIBLE)
+  try {
+    const escala = Math.min(1, LADO_MAX / Math.max(img.ancho, img.alto))
+    // Ya es pequeña y en un formato que todos los navegadores muestran: se deja tal cual.
+    if (escala === 1 && file.size <= PESO_OBJETIVO && /^image\/(jpeg|png|webp)$/.test(file.type)) return file
+
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.ancho * escala))
+    canvas.height = Math.max(1, Math.round(img.alto * escala))
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff' // las zonas transparentes de un PNG no salen negras en JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img.fuente, 0, 0, canvas.width, canvas.height)
+
+    let blob = null
+    for (const calidad of [0.82, 0.7, 0.58]) {
+      blob = await aBlob(canvas, calidad)
+      if (!blob || blob.size <= PESO_OBJETIVO) break
+    }
+    canvas.width = canvas.height = 0 // libera memoria pronto (importante en móviles)
+    if (!blob) throw new Error(ILEGIBLE)
+    return new File([blob], (file.name.replace(/\.\w+$/, '') || 'photo') + '.jpg', { type: 'image/jpeg' })
+  } finally {
+    img.cerrar()
   }
 }
 
@@ -98,7 +147,7 @@ async function subirFoto(file) {
   const lista = await prepararFoto(file)
   const limpio = lista.name.normalize('NFD').replace(/[^\w.-]+/g, '_')
   const nombre = `${Date.now()}-${limpio}`
-  await ejecutar(() => supabase.storage.from(BUCKET).upload(nombre, lista, { contentType: lista.type, cacheControl: '31536000' }))
+  await ejecutar(() => supabase.storage.from(BUCKET).upload(nombre, lista, { contentType: lista.type, cacheControl: '31536000' }), 60000)
   return supabase.storage.from(BUCKET).getPublicUrl(nombre).data.publicUrl
 }
 
