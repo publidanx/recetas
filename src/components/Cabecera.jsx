@@ -68,19 +68,18 @@ function MenuUsuario({ usuario, admin }) {
 export default function Cabecera({ usuario, admin, listo, mostrarNueva = true }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl min-w-0 items-center justify-between gap-3 px-4 sm:px-6">
         <a href="#/" className="flex items-center gap-2.5 rounded-full">
           <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-ink">
             <Icon name="chef" size={18} />
           </span>
-          <span className="font-display text-xl font-semibold tracking-tight">Recettier</span>
+          <span className="font-display text-lg font-semibold tracking-tight sm:text-xl">Recettier</span>
         </a>
         <div className="flex items-center gap-2 sm:gap-3">
           {mostrarNueva && (
-            <a href="#/nouvelle" className="btn btn-primary">
+            <a href="#/nouvelle" className="btn btn-primary px-3 sm:px-5" aria-label="Nouvelle recette">
               <Icon name="plus" size={18} />
               <span className="hidden sm:inline">Nouvelle recette</span>
-              <span className="sm:hidden">Ajouter</span>
             </a>
           )}
           {listo && (usuario ? <MenuUsuario usuario={usuario} admin={admin} /> : (

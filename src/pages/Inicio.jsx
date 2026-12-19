@@ -16,9 +16,9 @@ function Destacada({ receta }) {
   return (
     <a
       href={`#/recette/${receta.id}`}
-      className="group animate-rise grid items-center gap-6 rounded-3xl border border-line bg-card p-3 shadow-sm transition hover:shadow-xl md:grid-cols-5 md:gap-10 md:p-4"
+      className="group animate-rise grid grid-cols-1 items-center gap-6 rounded-3xl border border-line bg-card p-3 shadow-sm transition hover:shadow-xl md:grid-cols-5 md:gap-10 md:p-4"
     >
-      <div className="overflow-hidden rounded-2xl md:col-span-3">
+      <div className="min-w-0 overflow-hidden rounded-2xl md:col-span-3">
         <Foto
           src={receta.imagen_url}
           alt={receta.nombre}
@@ -27,7 +27,7 @@ function Destacada({ receta }) {
           className="aspect-[4/3] w-full transition duration-700 group-hover:scale-[1.03] md:aspect-[16/11]"
         />
       </div>
-      <div className="px-3 pb-5 md:col-span-2 md:p-0 md:pr-6">
+      <div className="min-w-0 px-3 pb-5 md:col-span-2 md:p-0 md:pr-6">
         <span className="inline-flex rounded-full bg-herb-soft px-3 py-1 text-xs font-semibold tracking-wider text-herb uppercase">
           La plus récente
         </span>
@@ -113,7 +113,7 @@ export default function Inicio({ recetas, estado, error, desdeCache, recargar })
         {(buscando ? filtradas : resto).length > 0 && (
           <section className={buscando ? '' : 'mt-16'}>
             {!buscando && <h2 className="eyebrow mb-6">Toutes les recettes</h2>}
-            <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {(buscando ? filtradas : resto).map((r, i) => (
                 <Tarjeta key={r.id} receta={r} indice={i} />
               ))}

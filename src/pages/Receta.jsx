@@ -89,7 +89,7 @@ export default function Receta({ receta, puedeEditar, onEliminar }) {
     <main className="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:px-6">
       <Volver />
 
-      <header className="mt-6 grid items-end gap-8 lg:grid-cols-2 lg:gap-14">
+      <header className="mt-6 grid grid-cols-1 items-end gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="animate-rise overflow-hidden rounded-3xl lg:order-2">
           <Foto key={receta.imagen_url} src={receta.imagen_url} alt={receta.nombre} loading="eager" sizes="(min-width: 1152px) 524px, (min-width: 1024px) 46vw, 94vw" className="aspect-[4/3] w-full" />
         </div>
@@ -128,7 +128,7 @@ export default function Receta({ receta, puedeEditar, onEliminar }) {
         </div>
       </header>
 
-      <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+      <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
         <aside className="self-start rounded-3xl border border-line bg-card p-6 sm:p-8 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-semibold">Ingrédients</h2>

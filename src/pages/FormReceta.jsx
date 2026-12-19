@@ -74,7 +74,7 @@ export default function FormReceta({ receta, onGuardar }) {
         {editando ? 'Modifier la recette' : 'Nouvelle recette'}
       </h1>
 
-      <form onSubmit={enviar} noValidate className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-14">
+      <form onSubmit={enviar} noValidate className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-14">
         {/* Foto */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <label

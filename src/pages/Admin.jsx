@@ -220,7 +220,7 @@ export default function Admin({ usuario }) {
         <Dato etiqueta="Base de données" valor={tamano(r.bytes_base)} detalle="500 Mo inclus (offre gratuite)" />
       </dl>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Bloque titulo="Recettes vues par jour">
           {hayVistas ? <GraficoVistas serie={r.serie} /> : <p className="text-muted">Pas encore de données. Le compteur démarre avec cette version.</p>}
         </Bloque>

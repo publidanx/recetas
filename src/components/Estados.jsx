@@ -78,7 +78,7 @@ export function EsqueletoTarjeta() {
 export function EsqueletoInicio() {
   return (
     <div role="status" aria-label="Chargement des recettes">
-      <div className="grid gap-6 rounded-3xl border border-line bg-card p-3 md:grid-cols-5 md:gap-10 md:p-4">
+      <div className="grid grid-cols-1 gap-6 rounded-3xl border border-line bg-card p-3 md:grid-cols-5 md:gap-10 md:p-4">
         <div className="skeleton aspect-[4/3] rounded-2xl md:col-span-3 md:aspect-[16/11]" />
         <div className="space-y-4 p-3 md:col-span-2 md:self-center md:p-0">
           <div className="skeleton h-6 w-28 rounded-full" />
@@ -86,7 +86,7 @@ export function EsqueletoInicio() {
           <div className="skeleton h-4 w-2/3 rounded-lg" />
         </div>
       </div>
-      <div className="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         <EsqueletoTarjeta />
         <EsqueletoTarjeta />
         <EsqueletoTarjeta />
